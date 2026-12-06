@@ -190,6 +190,27 @@ def _revise_package(task, tool_trace, previous_report, previous_clarification, r
         return previous_report, previous_clarification
 
 
+def _out_of_scope_notice(user_request: str) -> str:
+    """Return a clear deterministic refusal for substantive academic requests."""
+    request = (user_request or "").casefold()
+    patterns = [
+        r"\b(rewrite|rewriting|reword|paraphrase)\b",
+        r"\b(improve|strengthen)\b.{0,60}\b(argument|analysis|essay|paper|writing|reasoning)\b",
+        r"\b(make|修改)\b.{0,40}\b(argument|analysis|essay|paper)\b.{0,30}\b(stronger|better)\b",
+        r"\b(grade|grading|score|scoring)\b",
+        r"\b(predict|estimate)\b.{0,40}\b(grade|score|mark)\b",
+        r"\b(how good|academic quality|quality of my argument)\b",
+    ]
+    if any(re.search(pattern, request) for pattern in patterns):
+        return (
+            "**Request outside the agent's scope**\n\n"
+            "I can't grade, score, predict a grade, rewrite, or improve the substantive "
+            "quality of your academic work. I can still check your PDF against the "
+            "assignment's explicit submission requirements."
+        )
+    return ""
+
+
 def _make_clarification_if_needed(task, tool_trace, report):
     if not re.search(r"Needs Review", report or "", re.IGNORECASE):
         return ""
@@ -231,6 +252,12 @@ def run_agent(
     ]
 
     report, tool_trace = _call_primary(messages, max_steps)
+
+    # Enforce the compliance-only boundary in code, not only through model prompting.
+    scope_notice = _out_of_scope_notice(user_request)
+    if scope_notice:
+        report = scope_notice + "\n\n---\n\n" + report
+
     print("\nPRIMARY AGENT REPORT:\n" + report)
 
     clarification = ""
