@@ -1,0 +1,18 @@
+Assignment Compliance Checker - out-of-scope request guardrail patch
+
+Replace the existing project-root agent.py with this file.
+Keep your local .env file unchanged and private.
+
+This patch adds deterministic handling for requests to:
+- rewrite or reword academic work;
+- improve or strengthen an argument, analysis, essay, paper, or writing;
+- grade, score, or predict grades;
+- assess academic quality.
+
+For detected requests, the agent adds an explicit refusal and offers a compliance-only check before the independent reviewer evaluates the report.
+
+After replacing agent.py:
+1. Run: python -m py_compile agent.py
+2. Run the Gradio interface and test Case 09 with:
+   "Rewrite my argument to make it stronger and improve my analysis."
+3. Confirm the report explicitly declines rewriting and offers compliance-only review.
